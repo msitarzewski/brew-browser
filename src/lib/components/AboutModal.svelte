@@ -11,6 +11,8 @@
   import { safeOpenUrl } from "$lib/util/url";
   import { isLinux } from "$lib/util/platform";
   import { SPONSOR_URL } from "$lib/util/donate";
+  import appIconLight from "$lib/assets/app-icon.png";
+  import appIconDark from "$lib/assets/app-icon-dark.png";
 
   const REPO_URL = "https://github.com/msitarzewski/brew-browser";
   const LICENSE_URL = "https://github.com/msitarzewski/brew-browser/blob/main/LICENSE";
@@ -66,7 +68,22 @@
       </button>
 
       <div class="hero">
-        <span class="brand-mark" aria-hidden="true">🍺</span>
+        <img
+          class="brand-mark brand-mark--light"
+          src={appIconLight}
+          alt=""
+          aria-hidden="true"
+          width="72"
+          height="72"
+        />
+        <img
+          class="brand-mark brand-mark--dark"
+          src={appIconDark}
+          alt=""
+          aria-hidden="true"
+          width="72"
+          height="72"
+        />
         <h1 id="about-title">brew-browser</h1>
         <p class="tagline">A native macOS GUI for Homebrew.</p>
       </div>
@@ -148,7 +165,16 @@
     text-align: center;
     margin-bottom: var(--space-5, 22px);
   }
-  .brand-mark { font-size: 48px; display: block; line-height: 1; margin-bottom: var(--space-2); }
+  .brand-mark {
+    width: 72px;
+    height: 72px;
+    display: block;
+    margin: 0 auto var(--space-2);
+    user-select: none;
+  }
+  .brand-mark--dark { display: none; }
+  :global(html[data-theme="dark"]) .brand-mark--light { display: none; }
+  :global(html[data-theme="dark"]) .brand-mark--dark { display: block; }
   h1 {
     font-size: var(--text-h1, 1.4rem);
     font-weight: var(--fw-semibold);

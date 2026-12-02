@@ -1,251 +1,288 @@
 {
-  "fill-specializations": [
-    {
-      "value": {
-        "linear-gradient": [
-          "srgb:0.98500,0.98500,0.98500,1.00000",
-          "srgb:0.94500,0.94500,0.94500,1.00000"
-        ]
-      }
-    },
-    {
-      "appearance": "dark",
-      "value": {
-        "linear-gradient": [
-          "srgb:0.18000,0.19000,0.21000,1.00000",
-          "srgb:0.07500,0.08000,0.09500,1.00000"
-        ]
-      }
-    }
-  ],
-  "groups": [
-    {
-      "name": "03 \u00b7 Barley emblem",
-      "layers": [
-        {
-          "name": "Front / 03",
-          "image-name": "Front-03.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.66225,0.62725,0.62725,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Front / 02",
-          "image-name": "Front-02.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,0.00000,0.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Front / 01",
-          "image-name": "Front-01.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,0.00000,0.00000,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.04
-      },
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0.05
-      }
-    },
-    {
-      "name": "02 \u00b7 Box walls and front flaps",
-      "layers": [
-        {
-          "name": "Middle / 04",
-          "image-name": "Middle-04.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.62416,0.59117,0.59117,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.91765,0.94118,0.96863,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Middle / 03",
-          "image-name": "Middle-03.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.65013,0.61577,0.61577,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.97647,0.98039,0.98824,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Middle / 02",
-          "image-name": "Middle-02.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.66225,0.62725,0.62725,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Middle / 01",
-          "image-name": "Middle-01.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.59905,0.56739,0.56739,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.87843,0.90196,0.93333,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.04
-      },
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0.05
-      }
-    },
-    {
-      "name": "01 \u00b7 Rear flaps and interior",
-      "layers": [
-        {
-          "name": "Back / 03",
-          "image-name": "Back-03.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:1.00000,0.00000,0.00000,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,0.00000,0.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Back / 02",
-          "image-name": "Back-02.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.66225,0.62725,0.62725,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:1.00000,1.00000,1.00000,1.00000"
-              }
-            }
-          ]
-        },
-        {
-          "name": "Back / 01",
-          "image-name": "Back-01.svg",
-          "glass": true,
-          "fill-specializations": [
-            {
-              "value": {
-                "solid": "srgb:0.63801,0.60429,0.60429,1.00000"
-              }
-            },
-            {
-              "appearance": "dark",
-              "value": {
-                "solid": "srgb:0.95294,0.96078,0.97647,1.00000"
-              }
-            }
-          ]
-        }
-      ],
-      "shadow": {
-        "kind": "neutral",
-        "opacity": 0.04
-      },
-      "specular": false,
-      "translucency": {
-        "enabled": false,
-        "value": 0.05
-      }
-    }
-  ],
-  "supported-platforms": {
-    "squares": [
-      "macOS",
-      "iOS"
+ "fill-specializations": [
+  {
+   "value": {
+    "linear-gradient": [
+     "srgb:0.88627,0.89804,0.91765,1.00000",
+     "srgb:0.73725,0.75686,0.79608,1.00000"
     ]
+   }
+  },
+  {
+   "appearance": "dark",
+   "value": {
+    "linear-gradient": [
+     "srgb:0.22745,0.23922,0.26275,1.00000",
+     "srgb:0.13725,0.14510,0.16078,1.00000"
+    ]
+   }
   }
+ ],
+ "groups": [
+  {
+   "blur-material": null,
+   "name": "Barley",
+   "layers": [
+    {
+     "name": "Barley grain",
+     "glass": true,
+     "image-name": "Barley grain.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.26275,0.27451,0.30588,1.00000",
+         "srgb:0.07843,0.08235,0.09412,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.78824,0.80392,0.83922,1.00000",
+         "srgb:0.58431,0.61176,0.67059,1.00000"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Barley",
+     "glass": true,
+     "image-name": "Barley.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:1.00000,0.10196,0.06275,1.00000",
+         "srgb:0.87843,0.00000,0.00000,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:1.00000,0.10196,0.06275,1.00000",
+         "srgb:0.87843,0.00000,0.00000,1.00000"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.1
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0.05
+   }
+  },
+  {
+   "blur-material": null,
+   "name": "Box front",
+   "layers": [
+    {
+     "name": "Left flap",
+     "glass": true,
+     "image-name": "Left flap.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.52549,0.54118,0.58039,1.00000",
+         "srgb:0.35294,0.36863,0.40392,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.70588,0.72549,0.76471,1.00000",
+         "srgb:0.55686,0.58431,0.63529,1.00000"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Right flap",
+     "glass": true,
+     "image-name": "Right flap.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.52549,0.54118,0.58039,1.00000",
+         "srgb:0.35294,0.36863,0.40392,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.70588,0.72549,0.76471,1.00000",
+         "srgb:0.55686,0.58431,0.63529,1.00000"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Left wall",
+     "glass": true,
+     "image-name": "Left wall.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.35294,0.36863,0.40392,1.00000",
+         "srgb:0.18431,0.19608,0.21961,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.93333,0.94118,0.95686,1.00000",
+         "srgb:0.77647,0.78824,0.82353,1.00000"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Right wall",
+     "glass": true,
+     "image-name": "Right wall.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.26275,0.27451,0.30588,1.00000",
+         "srgb:0.07843,0.08235,0.09412,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.78824,0.80392,0.83922,1.00000",
+         "srgb:0.58431,0.61176,0.67059,1.00000"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.15
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0.05
+   }
+  },
+  {
+   "blur-material": null,
+   "name": "Box back",
+   "layers": [
+    {
+     "name": "Interior",
+     "glass": true,
+     "image-name": "Interior.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:1.00000,0.10196,0.06275,1.00000",
+         "srgb:0.87843,0.00000,0.00000,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:1.00000,0.10196,0.06275,1.00000",
+         "srgb:0.87843,0.00000,0.00000,1.00000"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Rear flaps",
+     "glass": true,
+     "image-name": "Rear flaps.svg",
+     "fill-specializations": [
+      {
+       "value": {
+        "linear-gradient": [
+         "srgb:0.35294,0.36863,0.40392,1.00000",
+         "srgb:0.18431,0.19608,0.21961,1.00000"
+        ]
+       }
+      },
+      {
+       "appearance": "dark",
+       "value": {
+        "linear-gradient": [
+         "srgb:0.93333,0.94118,0.95686,1.00000",
+         "srgb:0.77647,0.78824,0.82353,1.00000"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "shadow": {
+    "kind": "neutral",
+    "opacity": 0.1
+   },
+   "specular": true,
+   "translucency": {
+    "enabled": false,
+    "value": 0.05
+   }
+  },
+  {
+   "blend-mode": "normal",
+   "blur-material": null,
+   "name": "Grain",
+   "layers": [
+    {
+     "name": "Grain",
+     "image-name": "Grain.png",
+     "fill": "none",
+     "glass": false
+    }
+   ],
+   "shadow": {
+    "kind": "none",
+    "opacity": 0.5
+   },
+   "specular": false,
+   "translucency": {
+    "enabled": false,
+    "value": 0.5
+   }
+  }
+ ],
+ "supported-platforms": {
+  "circles": [
+   "watchOS"
+  ],
+  "squares": "shared"
+ }
 }
