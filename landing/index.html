@@ -1,50 +1,44 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0a0d0f" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
-
-  <!-- Canonical & language -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brew Browser — a native macOS GUI for Homebrew</title>
+  <meta name="description" content="Browse, search, install, and snapshot Homebrew packages from a small, fast desktop app. Shipped as a cross-platform Tauri app and a native SwiftUI app. MIT licensed, no telemetry, no accounts.">
+  <meta name="author" content="Michael Sitarzewski">
+  <meta name="keywords" content="homebrew, brew, macOS, Linux, GUI, package manager, Tauri, Svelte, Rust, Swift, SwiftUI, native, MIT, open source, desktop app">
   <link rel="canonical" href="https://brew-browser.zerologic.com/">
   <meta name="robots" content="index, follow, max-image-preview:large">
 
-  <!-- Primary meta -->
-  <title>Brew Browser — a native macOS GUI for Homebrew (Tauri + SwiftUI)</title>
-  <meta name="description" content="Browse, search, install, and snapshot Homebrew packages from a small, fast native desktop app. Full source. MIT licensed. No telemetry, no accounts.">
-  <meta name="author" content="Michael Sitarzewski">
-  <meta name="keywords" content="homebrew, brew, macOS, GUI, package manager, Tauri, Svelte, Rust, Swift, SwiftUI, native, MIT, open source, desktop app">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0c0a0a" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f8f6f5" media="(prefers-color-scheme: light)">
 
   <!-- Favicons & app icons -->
   <!-- /favicon.ico is what crawlers (incl. Google's s2/favicons service, which
-       brew-browser's own cask-icon resolver uses) look for first — without it
-       our mark resolved to a generic globe. Raster set + the SVG for modern UAs. -->
+       brew-browser's own cask-icon resolver uses) look for first. -->
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="icon" type="image/svg+xml" href="/brew-browser.svg">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <link rel="mask-icon" href="/brew-browser.svg" color="#7dc855">
-  <meta name="apple-mobile-web-app-title" content="brew-browser">
-  <meta name="application-name" content="brew-browser">
-  <meta name="msapplication-TileColor" content="#0a0d0f">
-
-  <!-- PWA manifest -->
+  <link rel="mask-icon" href="/brew-browser-symbolic.svg" color="#e7090a">
+  <meta name="apple-mobile-web-app-title" content="Brew Browser">
+  <meta name="application-name" content="Brew Browser">
+  <meta name="msapplication-TileColor" content="#0c0a0a">
   <link rel="manifest" href="/manifest.json">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="brew-browser">
+  <meta property="og:site_name" content="Brew Browser">
   <meta property="og:url" content="https://brew-browser.zerologic.com/">
-  <meta property="og:title" content="Brew Browser — a native macOS GUI for Homebrew (Tauri + SwiftUI)">
+  <meta property="og:title" content="Brew Browser — a native macOS GUI for Homebrew">
   <meta property="og:description" content="Browse, search, install, and snapshot Homebrew packages. Full source. MIT licensed. No telemetry, no accounts.">
   <meta property="og:image" content="https://brew-browser.zerologic.com/social-card.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="brew-browser app icon on a dark background, with the wordmark and tagline 'A native macOS GUI for Homebrew.'">
+  <meta property="og:image:alt" content="Brew Browser app icon on a dark background, with the wordmark and tagline 'A native macOS GUI for Homebrew.'">
   <meta property="og:locale" content="en_US">
 
   <!-- Twitter / X -->
@@ -52,24 +46,24 @@
   <meta name="twitter:site" content="@msitarzewski">
   <meta name="twitter:creator" content="@msitarzewski">
   <meta name="twitter:url" content="https://brew-browser.zerologic.com/">
-  <meta name="twitter:title" content="Brew Browser — a native macOS GUI for Homebrew (Tauri + SwiftUI)">
+  <meta name="twitter:title" content="Brew Browser — a native macOS GUI for Homebrew">
   <meta name="twitter:description" content="Browse, search, install, and snapshot Homebrew packages. Full source. MIT licensed. No telemetry, no accounts.">
   <meta name="twitter:image" content="https://brew-browser.zerologic.com/social-card.png">
-  <meta name="twitter:image:alt" content="brew-browser app icon on a dark background, with the wordmark and tagline 'A native macOS GUI for Homebrew.'">
+  <meta name="twitter:image:alt" content="Brew Browser app icon on a dark background, with the wordmark and tagline 'A native macOS GUI for Homebrew.'">
 
-  <!-- JSON-LD structured data (Google rich results) -->
+  <!-- JSON-LD structured data -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "brew-browser",
-    "description": "A native macOS GUI for Homebrew. Browse, search, install, and snapshot Homebrew packages from a small, fast native desktop app. Full source. MIT licensed. No telemetry, no accounts.",
+    "name": "Brew Browser",
+    "description": "A native macOS GUI for Homebrew. Browse, search, install, and snapshot Homebrew packages from a small, fast desktop app. Full source. MIT licensed. No telemetry, no accounts.",
     "applicationCategory": "DeveloperApplication",
     "applicationSubCategory": "Package Manager UI",
-    "operatingSystem": "macOS 13+",
+    "operatingSystem": "macOS 13+, Linux",
     "url": "https://brew-browser.zerologic.com/",
     "downloadUrl": "https://github.com/msitarzewski/brew-browser/releases/latest",
-    "softwareVersion": "0.7.2",
+    "softwareVersion": "0.7.4",
     "license": "https://opensource.org/licenses/MIT",
     "author": {
       "@type": "Person",
@@ -88,185 +82,249 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#content">
+      <img class="only-dark" src="/app-icon-dark.png" alt="" width="28" height="28">
+      <img class="only-light" src="/app-icon-light.png" alt="" width="28" height="28">
+      <span>Brew Browser</span>
+    </a>
+    <nav class="nav" aria-label="Site">
+      <a href="#content" aria-current="page">Overview</a>
+      <a href="#builds">Two builds</a>
+      <a href="#features">Features</a>
+      <a href="#security">Security</a>
+      <a href="#get-it">Get it</a>
+    </nav>
+    <div class="top-actions">
+      <button class="theme-button" type="button" data-theme-toggle aria-label="Change appearance">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="page" id="content">
 
   <header class="hero">
-    <div class="hero-inner">
-      <img src="/brew-browser.svg" alt="Brew Browser icon" class="hero-icon" width="160" height="160">
-      <h1>Brew Browser</h1>
-      <p class="tagline">A native macOS GUI for Homebrew — in two builds.</p>
-      <p class="sub">Browse what you have installed. Search the full catalog. Install, uninstall, upgrade with live output. Snapshot your setup to a Brewfile and restore it on a new Mac. Shipped as a cross-platform <strong>Tauri</strong> app and a fully native <strong>Swift / SwiftUI</strong> app.</p>
-      <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/msitarzewski/brew-browser/releases/latest">Download</a>
-        <a class="btn btn-secondary" href="https://github.com/msitarzewski/brew-browser">Source on GitHub</a>
-      </div>
-      <p class="small-note">Tauri: macOS 13+ &amp; Linux · Native: Swift/SwiftUI, macOS 26 · Apple Silicon &amp; Intel · MIT · no telemetry, no accounts</p>
+    <img class="mark only-dark" src="/app-icon-dark.png" alt="The Brew Browser icon: an open silver package box with a red interior and a red barley emblem on its front wall." width="120" height="120">
+    <img class="mark only-light" src="/app-icon-light.png" alt="The Brew Browser icon: an open dark package box with a red interior and a red barley emblem on its front wall." width="120" height="120">
+    <h1>Brew Browser</h1>
+    <p class="tagline">A native macOS GUI for Homebrew — in two builds.</p>
+    <p class="lede">Browse what you have installed. Search the full catalog. Install, uninstall, and upgrade with live output. Snapshot your setup to a Brewfile and restore it on a new Mac. Everything shells out to the real <code>brew</code> CLI.</p>
+    <div class="cta">
+      <a class="button primary" href="https://github.com/msitarzewski/brew-browser/releases/latest">Download</a>
+      <a class="button" href="#get-it">Install with Homebrew</a>
+      <a class="button" href="https://github.com/msitarzewski/brew-browser">Source on GitHub</a>
+      <a class="button" href="#security">Security</a>
     </div>
+    <p class="facts">Tauri 0.7.4 (macOS 13+ &amp; Linux) · Native 0.3.4 (Swift/SwiftUI, macOS 26) · Apple Silicon &amp; Intel · MIT licence · no accounts · no analytics, no telemetry</p>
   </header>
 
-  <main>
+  <figure class="window-shot">
+    <img src="/screenshots/dashboard-native.png" width="3002" height="2498" alt="Brew Browser — native Swift/SwiftUI build, Dashboard (dark): 347 installed packages, 16 updates available, composition pie, top-categories donut, exposure card, and storage usage.">
+    <figcaption>The Dashboard in the native Swift / SwiftUI build on macOS 26: installed packages, pending updates, category breakdown, opt-in vulnerability exposure, and Homebrew disk usage.</figcaption>
+  </figure>
 
-    <section class="section section-shots">
-      <figure class="hero-shot">
-        <img src="/screenshots/dashboard-tauri.png" alt="Brew Browser — Tauri build, Dashboard (dark): 347 installed packages, 19 updates available, composition pie, top-categories donut, exposure card, and storage usage." loading="lazy">
-        <figcaption>Tauri build — macOS 13+ &amp; Linux</figcaption>
-      </figure>
-      <figure class="hero-shot">
-        <img src="/screenshots/dashboard-native.png" alt="Brew Browser — native Swift/SwiftUI build, Dashboard (dark): 347 installed packages, 16 updates available, the same data in a fully native macOS 26 interface." loading="lazy">
-        <figcaption>Native build — Swift / SwiftUI, macOS 26</figcaption>
-      </figure>
-    </section>
-
-    <section class="section section-shots">
-      <figure class="hero-shot">
-        <img src="/screenshots/bundles-tauri.png" alt="Brew Browser — Tauri build, Bundles (dark): the LAMP Stack bundle open in the master list and Details pane, showing its packages, caveats, setup steps, and reference links." loading="lazy">
-        <figcaption>Bundles, Tauri build — macOS 13+ &amp; Linux</figcaption>
-      </figure>
-      <figure class="hero-shot">
-        <img src="/screenshots/bundles-native.png" alt="Brew Browser — native Swift/SwiftUI build, Bundles (dark): the Web Dev Starter bundle with per-package Install actions, in a fully native macOS 26 interface." loading="lazy">
-        <figcaption>Bundles, Native build — Swift / SwiftUI, macOS 26</figcaption>
-      </figure>
-    </section>
-
-    <section class="section">
-      <h2>What it does</h2>
-      <div class="features">
-
-        <div class="feature">
-          <h3>Bundles</h3>
-          <p>Curated one-click package stacks — Local LLMs, Image Generation, Web Dev Starter, Local Databases, LAMP, LEMP, and more. Nine recipes at launch, every token verified against <code>brew info</code> with zero third-party taps. A zero-install system profile (RAM, GPU, disk) gates each stack to what your Mac can actually run; brew-native install steps stream live while external commands are copy-only. Recipes are validated JSON anyone can contribute against a published contract.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Dashboard</h3>
-          <p>Your Homebrew at a glance: installed count, updates available, brew version, formula/cask split, top-categories donut, and storage usage with one-click Reveal in Finder.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Library</h3>
-          <p>Every installed formula and cask in one dense, filterable list, with outdated badges and a slide-over detail panel. Cask icons extracted from the real <code>.app</code> bundle.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Discover</h3>
-          <p>Search the full Homebrew package index (16,028 packages, bundled at build time) by name or by the 19-category tile grid. 15,725 of those carry AI-curated friendly names and summaries baked in at build time — zero LLM calls at runtime.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Trending</h3>
-          <p>Top packages from Homebrew's own published <code>formulae.brew.sh</code> install analytics. 30 / 90 / 365 day windows, a velocity index (recent month vs prior eleven so genuinely emerging packages out-rank stably-popular ones), and opt-in per-package install-trend sparklines.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Snapshots</h3>
-          <p>Save your full Homebrew setup as a Brewfile, restore on a new Mac in one click. Uses Homebrew's own <code>brew bundle</code> mechanism. Multiple snapshots stored locally.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Services</h3>
-          <p>List, start, stop, and restart background services managed by launchd through <code>brew services</code>. Status pills update live.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Activity</h3>
-          <p>Every <code>brew</code> invocation streams live into a bottom drawer with full stdout, stderr, and session history. Nothing hidden, nothing surprising.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Updates</h3>
-          <p>A title-bar pill quietly tells you when a newer brew-browser version exists. Every artifact is verified end-to-end against an embedded minisign public key before a single byte hits your disk. Daily auto-check is off by default; you opt in.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Security</h3>
-          <p>Opt-in vulnerability scanning. Surfaces known CVEs against your installed formulae via the official <code>brew vulns</code> subcommand (OSV.dev under the hood), with optional GHSA enrichment when you're signed into GitHub. Dashboard Exposure card, Sidebar count badge, per-row severity dots, PackageDetail Security card with one-click <strong>Upgrade to fix</strong> wired straight to the existing upgrade pipeline. Off by default; first-launch posture unchanged.</p>
-        </div>
-
-        <div class="feature">
-          <h3>Two builds, one design</h3>
-          <p>A cross-platform <strong>Tauri 2</strong> app (Rust + SvelteKit) for macOS 13+ and Linux, and a fully native <strong>Swift 6 + SwiftUI + Liquid Glass</strong> app for macOS 26 — same features, same <code>brew</code> integration, same privacy posture, kept in lock-step parity. Cmd+K palette, Cmd+0…6 section jumps, type-ahead search, live Activity drawer in both.</p>
-        </div>
-
+  <section class="band" id="builds">
+    <h2>Two builds, one design</h2>
+    <div class="two">
+      <div>
+        <h3>Tauri build — macOS 13+ &amp; Linux</h3>
+        <p>Built with <strong>Tauri 2, SvelteKit, and Rust</strong>. Ships signed and notarized for macOS 13 (Ventura) and up on both Apple Silicon and Intel, plus <code>.deb</code>, <code>.rpm</code>, and <code>.AppImage</code> packages for Linux. Updates itself through a minisign-verified in-app updater.</p>
       </div>
-    </section>
-
-    <section class="section section-bordered">
-      <h2>Open by default</h2>
-      <ul class="posture">
-        <li><strong>MIT licensed.</strong> Use it however you want.</li>
-        <li><strong>Full source.</strong> 41 Rust files + 63 Svelte/TypeScript files. Read every line.</li>
-        <li><strong>No CLA.</strong> Your contributions stay yours.</li>
-        <li><strong>No EULA.</strong> No click-through to use the app.</li>
-        <li><strong>No telemetry.</strong> No analytics, no crash reporting, no third-party pixels.</li>
-        <li><strong>No accounts.</strong> No sign-in, no cloud sync, no required services.</li>
-        <li><strong>No surprise network.</strong> Every outbound call is documented and gated. Eleven paths total — Homebrew's analytics for Trending, the catalog refresh, cask homepage probes (SSRF-filtered), GitHub repo stats, GitHub OAuth + authed actions when you opt in, <code>brew</code> itself, your default browser, the updater manifest, the signed updater artifact, the opt-in Enhanced Trending History endpoint (project infra, IP-redacted logs), and the opt-in Vulnerability Scanning surface (OSV.dev + source forges via <code>brew vulns</code> subprocess + optional GHSA enrichment when you're also signed into GitHub). Full enumeration in the <a href="https://github.com/msitarzewski/brew-browser/blob/main/README.md#open-source-posture">README network posture</a>. Flip on <strong>Offline Mode</strong> in Settings to block them all in one click.</li>
-      </ul>
-    </section>
-
-    <section class="section section-bordered">
-      <h2>Security posture</h2>
-      <p>Independently audited and scanned across the major tools developers actually use to assess open-source projects:</p>
-      <div class="badges">
-        <div class="badge">✓ <code>cargo audit</code></div>
-        <div class="badge">✓ <code>cargo deny</code></div>
-        <div class="badge">✓ <code>npm audit</code></div>
-        <div class="badge">✓ <code>osv-scanner</code></div>
-        <div class="badge">✓ <code>semgrep</code> (security-audit + OWASP-10)</div>
-        <div class="badge">✓ <code>gitleaks</code></div>
-        <div class="badge">✓ <code>cargo clippy -D warnings</code></div>
-        <div class="badge">✓ Zero <code>unsafe</code> Rust</div>
+      <div>
+        <h3>Native build — macOS 26 (Tahoe)</h3>
+        <p>Built with <strong>Swift 6, SwiftUI, and Liquid Glass</strong> as a pure Swift Package with stock Apple controls. Roughly half the memory footprint, signed and notarized for Apple Silicon and Intel, updating itself through Sparkle.</p>
       </div>
-      <p class="small-note">
-        Full audit at
-        <a href="https://github.com/msitarzewski/brew-browser/blob/main/memory-bank/security.md">memory-bank/security.md</a>.
-        Vulnerability reporting policy at
-        <a href="https://github.com/msitarzewski/brew-browser/blob/main/SECURITY.md">SECURITY.md</a>.
-      </p>
-    </section>
+    </div>
+    <div class="gallery">
+      <figure>
+        <img class="window" src="/screenshots/dashboard-tauri.png" width="3002" height="2500" loading="lazy" alt="Brew Browser — Tauri build, Dashboard (dark): 347 installed packages, 19 updates available, composition pie, top-categories donut, and storage usage.">
+        <figcaption><strong>Tauri build.</strong> macOS 13+ and Linux, sharing the same layout, data contracts, and <code>brew</code> integration.</figcaption>
+      </figure>
+      <figure>
+        <img class="window" src="/screenshots/dashboard-native.png" width="3002" height="2498" loading="lazy" alt="Brew Browser — native Swift/SwiftUI build, Dashboard (dark): the same data in a fully native macOS 26 interface.">
+        <figcaption><strong>Native build.</strong> Swift and SwiftUI on macOS 26, kept in lock-step feature parity.</figcaption>
+      </figure>
+    </div>
+  </section>
 
-    <section class="section section-bordered">
-      <h2>Get it</h2>
-      <p><strong>Direct download (recommended):</strong> the signed &amp; notarized <code>.dmg</code> is on the <a href="https://github.com/msitarzewski/brew-browser/releases/latest">latest release</a>. It's the build signed and tested directly each release, and it keeps you on the app's own verified updater.</p>
-      <p><strong>Which download?</strong></p>
-      <ul class="posture">
-        <li><strong>Apple Silicon (M-series), macOS 13+.</strong> <code>brew-browser_&lt;version&gt;_aarch64.dmg</code></li>
-        <li><strong>Intel Mac, macOS 13+.</strong> <code>brew-browser_&lt;version&gt;_x64.dmg</code></li>
-        <li><strong>Native build, macOS 26.</strong> <code>BrewBrowser-&lt;version&gt;-arm64.dmg</code> (M-series) or <code>BrewBrowser-&lt;version&gt;-x86_64.dmg</code> (Intel).</li>
-        <li><strong>Linux.</strong> Coming.</li>
-      </ul>
-      <p>Or install with Homebrew:</p>
-      <pre><code>brew tap msitarzewski/brew-browser
+  <section class="band" id="bundles">
+    <h2>Bundles</h2>
+    <p class="intro">Curated one-click package stacks — Local LLMs, Image Generation, Graphics &amp; Design, Media Toolkit, Web Dev Starter, Local Databases, Agentic Web Dev, LAMP, and LEMP. Every token is verified against <code>brew info</code> with zero third-party taps. A zero-install system profile (RAM, architecture, GPU, disk) grades each stack <strong>Ready</strong>, <strong>Marginal</strong>, or <strong>Not recommended</strong> so an 8 GB Mac isn't told to install a local-LLM stack it can't run.</p>
+    <div class="gallery">
+      <figure>
+        <img class="window" src="/screenshots/bundles-tauri.png" width="3002" height="2500" loading="lazy" alt="Brew Browser — Tauri build, Bundles (dark): the LAMP Stack bundle open in the master list and Details pane, showing its packages, caveats, setup steps, and reference links.">
+        <figcaption><strong>LAMP Stack (Tauri build).</strong> Master list and Details pane with per-package install state, caveats, and setup checklist.</figcaption>
+      </figure>
+      <figure>
+        <img class="window" src="/screenshots/bundles-native.png" width="3002" height="2498" loading="lazy" alt="Brew Browser — native Swift/SwiftUI build, Bundles (dark): the Web Dev Starter bundle with per-package Install actions, in a fully native macOS 26 interface.">
+        <figcaption><strong>Web Dev Starter (Native build).</strong> Brew-native steps run in-app while external shell commands stay copy-only.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="features">
+    <h2>What it does</h2>
+    <p class="intro">A thin, respectful interface over Homebrew. It does not parse formula files, replace taps, or invent its own package state — <code>brew</code> does all of that, and every command streams live so you can see what ran.</p>
+    <div class="grid">
+      <div class="card">
+        <span class="glyph" aria-hidden="true">◫</span>
+        <h3>Dashboard</h3>
+        <p>Installed count, updates available, brew version, formula/cask split, top-categories donut, disk usage with Reveal in Finder, one-click <code>brew doctor</code> and cache cleanup, and an opt-in Exposure card.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">☰</span>
+        <h3>Library</h3>
+        <p>Every installed formula and cask in one dense, filterable list — outdated badges, manual vs. dependency filter, per-package pinning (formulae and casks), on-disk size, reverse dependencies, and real <code>.app</code> cask icons.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">⌕</span>
+        <h3>Discover</h3>
+        <p>Search 16,000+ bundled Homebrew packages locally without waiting on the network, browse 19 categories and subcategory groupings, or filter with multi-select chips. Friendly names and summaries are baked in at build time — zero runtime LLM calls.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">↗</span>
+        <h3>Trending</h3>
+        <p>Top packages from Homebrew's published <code>formulae.brew.sh</code> analytics across 30 / 90 / 365 day windows, with a velocity index that surfaces genuinely rising tools and opt-in install-trend sparklines.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">▤</span>
+        <h3>Snapshots</h3>
+        <p>Save your setup to a Brewfile and restore it on a new Mac using Homebrew's own <code>brew bundle</code> mechanism. Multiple named snapshots stored locally.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">⚙</span>
+        <h3>Services</h3>
+        <p>List, start, stop, and restart background services managed through <code>brew services</code>, with live status pills and per-package controls in the detail view.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">❯</span>
+        <h3>Activity</h3>
+        <p>Every <code>brew</code> invocation streams live into a resizable bottom drawer with full stdout, stderr, partial-upgrade recovery, Terminal hand-off, and persistent session history.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">⚑</span>
+        <h3>Security</h3>
+        <p>Opt-in vulnerability scanning against installed formulae via official <code>brew vulns</code> (OSV.dev), with optional GHSA enrichment when signed into GitHub and one-click <strong>Upgrade to fix</strong>. Off by default.</p>
+      </div>
+      <div class="card">
+        <span class="glyph" aria-hidden="true">⌘</span>
+        <h3>Keyboard first</h3>
+        <p>Global <kbd>⌘K</kbd> command palette, <kbd>⌘0</kbd>–<kbd>⌘7</kbd> section jumps, type-ahead sidebar search, and deep links (<code>brewbrowser://</code>) across both builds.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="privacy">
+    <h2>What leaves your machine</h2>
+    <p class="intro">No analytics, no crash reporting, no accounts, and no surprise network calls. Flip on <strong>Offline Mode</strong> in Settings to block every outbound path in one click.</p>
+    <ul class="list">
+      <li><strong>Homebrew itself.</strong> Whatever <code>brew</code> contacts when you install, upgrade, update, or run <code>brew services</code>.</li>
+      <li><strong>Homebrew analytics &amp; catalog.</strong> <code>formulae.brew.sh/api</code> for Trending and manual catalog refreshes.</li>
+      <li><strong>Cask icons (optional).</strong> App-Fair Appcasks and SSRF-filtered homepage probes for uninstalled casks in Discover and Trending — configurable to installed-only or off.</li>
+      <li><strong>GitHub (opt-in).</strong> Read-only repo stats, Device Flow OAuth stored in your OS Keychain / Secret Service, and star/watch/issue actions only when you enable them.</li>
+      <li><strong>Updates (opt-in auto-check).</strong> Signed manifests at <code>brew-browser.zerologic.com</code> (minisign for Tauri, Sparkle ed25519 for native) and release downloads from GitHub.</li>
+      <li><strong>Enhanced Trending History &amp; Vulnerability Scanning (both off by default).</strong> IP-redacted trend sparklines from project infra, and <code>brew vulns</code> (OSV.dev + optional GHSA enrichment) only when you opt in.</li>
+    </ul>
+    <p>Every outbound path is enumerated line by line in the <a href="https://github.com/msitarzewski/brew-browser/blob/main/README.md#open-source-posture">README network posture</a>.</p>
+  </section>
+
+  <section class="band" id="security">
+    <h2>Security posture</h2>
+    <p class="intro">Audited and scanned continuously with the standard tools developers use to inspect open-source desktop apps.</p>
+    <div class="badges">
+      <div class="badge">✓ <code>cargo audit</code></div>
+      <div class="badge">✓ <code>cargo deny</code></div>
+      <div class="badge">✓ <code>npm audit</code></div>
+      <div class="badge">✓ <code>osv-scanner</code></div>
+      <div class="badge">✓ <code>semgrep</code> (security-audit + OWASP-10)</div>
+      <div class="badge">✓ <code>gitleaks</code></div>
+      <div class="badge">✓ <code>cargo clippy -D warnings</code></div>
+      <div class="badge">✓ Zero <code>unsafe</code> Rust</div>
+    </div>
+    <p>Full audit notes live at <a href="https://github.com/msitarzewski/brew-browser/blob/main/memory-bank/security.md">memory-bank/security.md</a>. Vulnerability reporting policy is in <a href="https://github.com/msitarzewski/brew-browser/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+  </section>
+
+  <section class="band" id="get-it">
+    <h2>Get it</h2>
+    <div class="two">
+      <div>
+        <h3>Direct download &amp; Homebrew</h3>
+        <p>Signed and notarized macOS <code>.dmg</code> installers and Linux packages ship on the <a href="https://github.com/msitarzewski/brew-browser/releases/latest">latest GitHub release</a>:</p>
+        <ul class="list">
+          <li><strong>Tauri — Apple Silicon (macOS 13+).</strong> <code>brew-browser_&lt;version&gt;_aarch64.dmg</code></li>
+          <li><strong>Tauri — Intel (macOS 13+).</strong> <code>brew-browser_&lt;version&gt;_x64.dmg</code></li>
+          <li><strong>Native — macOS 26 (Tahoe).</strong> <code>BrewBrowser-&lt;version&gt;-arm64.dmg</code> or <code>BrewBrowser-&lt;version&gt;-x86_64.dmg</code></li>
+          <li><strong>Linux (Ubuntu 22.04+ era).</strong> <code>.deb</code>, <code>.rpm</code>, and <code>.AppImage</code> on the release page</li>
+        </ul>
+        <p>Or install the Tauri macOS build via Homebrew:</p>
+        <pre><code>brew tap msitarzewski/brew-browser
 brew trust msitarzewski/brew-browser
 brew install --cask brew-browser</code></pre>
-      <p>Installs the same notarized <code>.dmg</code> (Apple Silicon or Intel). The <code>brew trust</code> step is a one-time requirement on Homebrew 6.0+, which won't load casks from non-official taps until you trust them.</p>
-      <p>Or build it yourself from source — the cross-platform <strong>Tauri</strong> build:</p>
-      <pre><code>git clone https://github.com/msitarzewski/brew-browser
+        <p>The one-time <code>brew trust</code> step is required by Homebrew 6.0+ before loading casks from non-official taps.</p>
+      </div>
+      <div>
+        <h3>Build from source</h3>
+        <p>Cross-platform <strong>Tauri</strong> build (Rust, Node 22+, Homebrew, Xcode CLT on macOS):</p>
+        <pre><code>git clone https://github.com/msitarzewski/brew-browser
 cd brew-browser
 npm install
-npm run tauri build      # produces a .dmg in src-tauri/target/release/bundle/</code></pre>
-      <p class="small-note">Prereqs: <a href="https://rustup.rs">Rust</a>, Node 22+, <a href="https://brew.sh">Homebrew</a>, Xcode Command Line Tools.</p>
-      <p>…or the fully native <strong>Swift / SwiftUI</strong> build (macOS 26):</p>
-      <pre><code>cd brew-browser/native
+npm run tauri build</code></pre>
+        <p>Native <strong>Swift / SwiftUI</strong> build (macOS 26 + recent Xcode toolchain):</p>
+        <pre><code>cd brew-browser/native
 swift build
-./build-app.sh           # wraps into Brew Browser.app
+./build-app.sh
 open BrewBrowser.app</code></pre>
-      <p class="small-note">Prereqs: macOS 26 + a recent Xcode toolchain. The native build lives in <code>native/</code> as a Swift Package.</p>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="footer-inner">
-      <p>
-        <a href="https://github.com/msitarzewski/brew-browser">Source</a> ·
-        <a href="https://github.com/msitarzewski/brew-browser/blob/main/LICENSE">MIT License</a> ·
-        <a href="https://github.com/msitarzewski/brew-browser/blob/main/SECURITY.md">Security</a> ·
-        <a href="https://github.com/msitarzewski/brew-browser/blob/main/CONTRIBUTING.md">Contributing</a> ·
-        <a href="https://github.com/sponsors/msitarzewski">♥ Sponsor</a>
-      </p>
-      <p class="copy">Built with <a href="https://github.com/msitarzewski/agency-agents">Agency Agents</a>, by the creator of Agency Agents.</p>
-      <p class="copy">© 2026 Michael Sitarzewski. The app is a respectful UI on top of <a href="https://brew.sh">Homebrew</a>, which does all the actual work.</p>
+      </div>
     </div>
-  </footer>
+  </section>
 
+  <section class="band">
+    <h2>Leaving</h2>
+    <p class="intro">You should be able to stop using a GUI without losing anything. Brew Browser never owns your package state.</p>
+    <ul class="list">
+      <li>Every installed package, pin, tap, and service lives in Homebrew itself. Uninstall Brew Browser and your <code>brew</code> setup is untouched.</li>
+      <li>Snapshots are ordinary <code>Brewfile</code> files that work directly with <code>brew bundle</code> in any terminal.</li>
+      <li>The source is MIT licensed — no CLA, no EULA, no lock-in. Read it, fork it, or build your own copy.</li>
+    </ul>
+  </section>
+
+  <section class="band">
+    <h2>Who made it</h2>
+    <p>One developer, Michael Sitarzewski, whose name is on the MIT license. Built with <a href="https://github.com/msitarzewski/agency-agents">Agency Agents</a>. Nothing is sold: there is no paid tier and no account wall. The app's About box and repository include an optional <a href="https://github.com/sponsors/msitarzewski">GitHub Sponsors</a> link.</p>
+  </section>
+
+  <section class="band">
+    <h2>Check it yourself</h2>
+    <p class="intro">You should not have to take this page's word for any of it.</p>
+    <ul class="list">
+      <li><strong>The source.</strong> Public at <a href="https://github.com/msitarzewski/brew-browser">github.com/msitarzewski/brew-browser</a>, under the MIT license.</li>
+      <li><strong>Security &amp; network audit.</strong> Every outbound endpoint and security scan is recorded in <a href="https://github.com/msitarzewski/brew-browser/blob/main/memory-bank/security.md">memory-bank/security.md</a>.</li>
+      <li><strong>Bundle recipes.</strong> Validated JSON contracts live in <a href="https://github.com/msitarzewski/brew-browser/tree/main/recipes">recipes/</a>; anyone can inspect or contribute stacks.</li>
+      <li><strong>Release notes.</strong> Full changelogs for every release live in <a href="https://github.com/msitarzewski/brew-browser/tree/main/docs/release-notes">docs/release-notes/</a>.</li>
+    </ul>
+  </section>
+
+  <section class="band narrow">
+    <p class="handback">That is what it does, what leaves your machine, and how to check. Whether a visual layer over Homebrew fits the way you work is yours to decide.</p>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <a href="https://github.com/msitarzewski/brew-browser">Source</a>
+    <a href="https://github.com/msitarzewski/brew-browser/releases/latest">Releases</a>
+    <a href="https://github.com/msitarzewski/brew-browser/blob/main/LICENSE">MIT License</a>
+    <a href="https://github.com/msitarzewski/brew-browser/blob/main/SECURITY.md">Security</a>
+    <a href="https://github.com/msitarzewski/brew-browser/blob/main/CONTRIBUTING.md">Contributing</a>
+    <a href="https://github.com/sponsors/msitarzewski">♥ Sponsor</a>
+    <p class="fine">© 2026 Michael Sitarzewski · MIT license · Respectful UI on top of <a href="https://brew.sh">Homebrew</a> · This site sets no cookies, runs no analytics and loads nothing from anywhere else. The appearance you choose here is kept in this browser only.</p>
+  </div>
+</footer>
+
+<script src="/site.js" defer></script>
 </body>
 </html>

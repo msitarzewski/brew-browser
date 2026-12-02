@@ -5,8 +5,10 @@ Static landing page for Brew Browser, served at `brew-browser.zerologic.com` via
 ## Files
 
 - `index.html` — the page (covers both builds: Tauri + native Swift/SwiftUI)
-- `style.css` — embedded design tokens matching the app (dark-first, warm amber, OKLCH)
-- `brew-browser.svg` — the app icon (copy of `../docs/icon/brew-browser.svg`)
+- `style.css` — family design tokens (`#e7090a` brand red on warm dark/light neutral surfaces, aligned with Glass Power Tools)
+- `site.js` — zero-dependency appearance toggle (`system` / `light` / `dark`, localStorage only)
+- `app-icon-light.png` / `app-icon-dark.png` — light/dark hero icon renders matching `../docs/icon/AppIcon.icon`
+- `brew-browser.svg` / `brew-browser-symbolic.svg` — vector glyph and Safari mask icon (from `../docs/icon/brew-browser.svg`)
 - `screenshots/` — `dashboard-tauri.png`, `dashboard-native.png` (+ legacy shots)
 
 ## Deploy
