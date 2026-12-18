@@ -241,7 +241,7 @@ pub async fn local_search(
     // Arc-cloned out of their respective locks so the rest of this
     // function operates on cheap references with no contention.
     let catalog = {
-        let guard = state.catalog.read().await;
+        let guard = state.catalog().await.read().await;
         std::sync::Arc::clone(&*guard)
     };
     let enrichment = match crate::commands::enrichment::enrichment_data(state.clone()).await {

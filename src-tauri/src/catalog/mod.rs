@@ -396,64 +396,59 @@ impl Catalog {
 
         // First-launch / pristine case — at least one of the three is
         // missing, so we have no user-refreshed copy.
-        if !formula_path.exists() || !cask_path.exists() || !manifest_path.exists() {
-            return Ok(None);
+        for path in [&formula_path, &cask_path, &manifest_path] {
+            if !tokio::fs::try_exists(path).await.unwrap_or(false) {
+                return Ok(None);
+            }
         }
 
         // Read all three with size caps. Anything bigger than the cap
         // is treated as corruption (Err), not silent truncation.
         let manifest_bytes = read_capped(&manifest_path, 1024 * 1024).await?;
-        let manifest: Manifest =
-            serde_json::from_slice(&manifest_bytes).map_err(|e| BrewError::JsonParse {
-                command: "load_user_data manifest.json".into(),
-                message: e.to_string(),
-                raw_excerpt: String::new(),
-            })?;
-
         let formula_gz = read_capped(&formula_path, MAX_CATALOG_BYTES).await?;
         let cask_gz = read_capped(&cask_path, MAX_CATALOG_BYTES).await?;
 
-        let formulae_bytes = decompress_capped(&formula_gz, "user-data formula.json.gz")?;
-        let casks_bytes = decompress_capped(&cask_gz, "user-data cask.json.gz")?;
+        parse_off_thread(move || {
+            let manifest: Manifest =
+                serde_json::from_slice(&manifest_bytes).map_err(|e| BrewError::JsonParse {
+                    command: "load_user_data manifest.json".into(),
+                    message: e.to_string(),
+                    raw_excerpt: String::new(),
+                })?;
+            let formulae_bytes = decompress_capped(&formula_gz, "user-data formula.json.gz")?;
+            let casks_bytes = decompress_capped(&cask_gz, "user-data cask.json.gz")?;
 
-        let formulae = parse_formulae(&formulae_bytes)?;
-        let casks = parse_casks(&casks_bytes)?;
+            let formulae = parse_formulae(&formulae_bytes)?;
+            let casks = parse_casks(&casks_bytes)?;
 
-        Ok(Some(Catalog {
-            formula_count: formulae.len(),
-            cask_count: casks.len(),
-            formulae,
-            casks,
-            as_of: manifest.as_of,
-            source: CatalogSource::UserRefreshed,
-            corrupt: false,
-        }))
+            Ok(Catalog {
+                formula_count: formulae.len(),
+                cask_count: casks.len(),
+                formulae,
+                casks,
+                as_of: manifest.as_of,
+                source: CatalogSource::UserRefreshed,
+                corrupt: false,
+            })
+        })
+        .await
+        .map(Some)
     }
 
     /// Resolve the active catalog: user-refreshed if present + parseable,
-    /// else bundled. Corrupt user-data files are deleted (so a one-time
-    /// bad refresh doesn't pin the app to a broken state) and bundled
-    /// is returned. NEVER panics — even total failure produces an empty
-    /// catalog with `corrupt: true`.
+    /// else bundled. Discard unreadable snapshots, including those that
+    /// panic the parser, so the next launch won't retry the same bad data.
+    /// Cancellation leaves the snapshot intact. If the bundled copy also
+    /// fails, return an empty catalog with `corrupt: true`.
     pub async fn resolve_active(app_data_dir: &Path) -> Catalog {
         match Catalog::load_user_data(app_data_dir).await {
             Ok(Some(c)) => return c,
             Ok(None) => {
                 // Pristine case — fall through to bundled.
             }
-            Err(e) => {
-                // Corrupt / oversize user-data → log + cleanup + bundled.
-                tracing::warn!(
-                    "catalog: user-data unreadable ({}); deleting and falling back to bundled",
-                    e
-                );
-                let dir = catalog_dir(app_data_dir);
-                let _ = tokio::fs::remove_file(dir.join("formula.json.gz")).await;
-                let _ = tokio::fs::remove_file(dir.join("cask.json.gz")).await;
-                let _ = tokio::fs::remove_file(dir.join("manifest.json")).await;
-            }
+            Err(e) => handle_saved_catalog_error(app_data_dir, e).await,
         }
-        match Catalog::load_bundled() {
+        match parse_off_thread(Catalog::load_bundled).await {
             Ok(c) => c,
             Err(e) => {
                 tracing::error!(
@@ -502,6 +497,38 @@ impl Catalog {
 }
 
 // ---------- Helpers ----------
+
+/// Keep gzip and JSON parsing off the async worker that won initialization.
+async fn parse_off_thread(
+    parse: impl FnOnce() -> Result<Catalog, BrewError> + Send + 'static,
+) -> Result<Catalog, BrewError> {
+    tokio::task::spawn_blocking(parse)
+        .await
+        .map_err(parser_task_error)?
+}
+
+fn parser_task_error(error: tokio::task::JoinError) -> BrewError {
+    if error.is_cancelled() {
+        return BrewError::Canceled;
+    }
+    BrewError::Internal {
+        message: "catalog parser panicked".into(),
+    }
+}
+
+async fn handle_saved_catalog_error(app_data_dir: &Path, error: BrewError) {
+    if matches!(error, BrewError::Canceled) {
+        tracing::warn!("catalog: load canceled; keeping saved files and falling back to bundled");
+        return;
+    }
+    tracing::warn!(
+        "catalog: saved catalog failed to load ({error}); deleting and falling back to bundled"
+    );
+    let dir = catalog_dir(app_data_dir);
+    for file in ["formula.json.gz", "cask.json.gz", "manifest.json"] {
+        let _ = tokio::fs::remove_file(dir.join(file)).await;
+    }
+}
 
 /// The catalog directory on disk. ALWAYS `app_data_dir.join("catalog")` —
 /// never composed from IPC input. This is the single helper called out
@@ -723,8 +750,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn load_bundled_succeeds_and_populates_maps() {
-        let cat = Catalog::load_bundled().expect("load bundled");
+    async fn load_bundled_populates_maps_off_the_async_thread() {
+        let caller = std::thread::current().id();
+        let cat = parse_off_thread(move || {
+            assert_ne!(std::thread::current().id(), caller);
+            Catalog::load_bundled()
+        })
+        .await
+        .expect("load bundled");
         assert!(cat.formulae.len() > 1000, "expected >1k formulae");
         assert!(cat.casks.len() > 1000, "expected >1k casks");
         assert_eq!(cat.source, CatalogSource::Bundled);
@@ -775,8 +808,7 @@ mod tests {
         assert!(loaded.formulae.len() > 1000);
     }
 
-    #[tokio::test]
-    async fn resolve_active_recovers_from_corrupt_user_data() {
+    async fn saved_catalog_files() -> tempfile::TempDir {
         let tmp = tempfile::tempdir().expect("tempdir");
         let dir = catalog_dir(tmp.path());
         tokio::fs::create_dir_all(&dir).await.unwrap();
@@ -791,6 +823,42 @@ mod tests {
         tokio::fs::write(dir.join("manifest.json"), b"{")
             .await
             .unwrap();
+        tmp
+    }
+
+    #[tokio::test]
+    async fn parser_panic_discards_saved_files() {
+        let tmp = saved_catalog_files().await;
+        let error = parse_off_thread(|| panic!("test parser panic"))
+            .await
+            .expect_err("worker panic should be caught");
+        handle_saved_catalog_error(tmp.path(), error).await;
+
+        let dir = catalog_dir(tmp.path());
+        assert!(!dir.join("formula.json.gz").exists());
+        assert!(!dir.join("cask.json.gz").exists());
+        assert!(!dir.join("manifest.json").exists());
+    }
+
+    #[tokio::test]
+    async fn parser_cancellation_preserves_saved_files() {
+        let tmp = saved_catalog_files().await;
+        // Obtain a real cancellation without racing a running blocking task.
+        let task = tokio::spawn(std::future::pending::<()>());
+        task.abort();
+        let error = parser_task_error(task.await.expect_err("task was aborted"));
+        handle_saved_catalog_error(tmp.path(), error).await;
+
+        let dir = catalog_dir(tmp.path());
+        assert!(dir.join("formula.json.gz").exists());
+        assert!(dir.join("cask.json.gz").exists());
+        assert!(dir.join("manifest.json").exists());
+    }
+
+    #[tokio::test]
+    async fn resolve_active_recovers_from_corrupt_user_data() {
+        let tmp = saved_catalog_files().await;
+        let dir = catalog_dir(tmp.path());
 
         let cat = Catalog::resolve_active(tmp.path()).await;
         // Must have fallen back to bundled.

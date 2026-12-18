@@ -1,9 +1,8 @@
 //! Catalog commands (Phase 12a).
 //!
 //! Surface for the bundled-or-user-refreshed Homebrew catalog living on
-//! `AppState`. All commands except `catalog_refresh` are pure reads that
-//! return clones / Arc references and do no I/O beyond a single
-//! `RwLock::read`.
+//! `AppState`. Early readers await local catalog initialization. Subsequent
+//! reads clone the active Arc under a short-lived read lock.
 //!
 //! Outbound network: `catalog_refresh` is the ONLY command in this
 //! module that talks to formulae.brew.sh. When Phase 12d lands, it
@@ -272,7 +271,7 @@ fn compute_days_old(as_of: &str) -> i64 {
 }
 
 async fn read_active_catalog(state: &AppState) -> Arc<Catalog> {
-    let guard = state.catalog.read().await;
+    let guard = state.catalog().await.read().await;
     Arc::clone(&*guard)
 }
 
@@ -316,6 +315,9 @@ pub(crate) async fn refresh_catalog_inner(state: &AppState) -> Result<CatalogSum
             });
         }
     };
+
+    // Finish loading the local snapshot before refresh can replace it.
+    let catalog = state.catalog().await;
 
     // Build a polite client.
     let client = reqwest::Client::builder()
@@ -380,7 +382,7 @@ pub(crate) async fn refresh_catalog_inner(state: &AppState) -> Result<CatalogSum
     // catalog. Existing readers holding a clone of the old Arc are fine;
     // we just drop our reference to it.
     {
-        let mut guard = state.catalog.write().await;
+        let mut guard = catalog.write().await;
         *guard = Arc::new(new_catalog);
     }
 
@@ -556,7 +558,7 @@ pub async fn maybe_auto_refresh_catalog(state: &AppState) {
 
     // 2. Look up the active catalog's age.
     let as_of = {
-        let guard = state.catalog.read().await;
+        let guard = state.catalog().await.read().await;
         guard.as_of.clone()
     };
     let now = chrono::Utc::now();
@@ -661,10 +663,51 @@ mod tests {
     use super::*;
     use crate::catalog::CatalogSource;
 
-    // Most tests don't have an AppState; they go through Catalog
-    // directly. Command-level tests that need AppState live in the
-    // integration tests folder; the unit tests here cover everything
-    // testable in isolation.
+    #[tokio::test]
+    async fn first_summary_uses_saved_catalog() {
+        let tmp = tempfile::tempdir().expect("create temporary app data");
+        let formula =
+            gzip_compress(br#"[{"name":"wget","full_name":"wget","tap":"homebrew/core"}]"#)
+                .expect("compress formula");
+        let cask = gzip_compress(br#"[{"token":"firefox","tap":"homebrew/cask"}]"#)
+            .expect("compress cask");
+        let manifest = Manifest {
+            as_of: chrono::Utc::now().to_rfc3339(),
+            formula_count: 1,
+            cask_count: 1,
+            formula_compressed_bytes: formula.len() as u64,
+            cask_compressed_bytes: cask.len() as u64,
+            fetched_from: CATALOG_API_BASE.to_string(),
+        };
+        Catalog::write_user_data(tmp.path(), &formula, &cask, &manifest)
+            .await
+            .expect("write saved catalog");
+
+        let mut state = AppState::build().expect("build app state");
+        state.app_data_dir = tmp.path().to_path_buf();
+
+        // The summary and startup task must see the same saved snapshot.
+        let (catalog, startup) = tokio::join!(biased; read_active_catalog(&state), state.catalog());
+        assert!(Arc::ptr_eq(&catalog, &*startup.read().await));
+        let summary = summarize(&catalog);
+        assert_eq!(summary.source, "user-refreshed");
+        assert_eq!(summary.as_of, manifest.as_of);
+        assert_eq!(summary.days_old, 0);
+        assert_eq!((summary.formula_count, summary.cask_count), (1, 1));
+    }
+
+    #[tokio::test]
+    async fn concurrent_first_reads_share_bundled_fallback() {
+        let tmp = tempfile::tempdir().expect("create temporary app data");
+        let mut state = AppState::build().expect("build app state");
+        state.app_data_dir = tmp.path().to_path_buf();
+
+        let (first, second) =
+            tokio::join!(read_active_catalog(&state), read_active_catalog(&state));
+        assert!(Arc::ptr_eq(&first, &second));
+        assert_eq!(first.source, CatalogSource::Bundled);
+        assert!(!first.corrupt);
+    }
 
     #[test]
     fn summary_carries_source_string() {
