@@ -1,9 +1,8 @@
 //! Catalog commands (Phase 12a).
 //!
 //! Surface for the bundled-or-user-refreshed Homebrew catalog living on
-//! `AppState`. All commands except `catalog_refresh` are pure reads that
-//! return clones / Arc references and do no I/O beyond a single
-//! `RwLock::read`.
+//! `AppState`. Early readers await local catalog initialization. Subsequent
+//! reads clone the active Arc under a short-lived read lock.
 //!
 //! Outbound network: `catalog_refresh` is the ONLY command in this
 //! module that talks to formulae.brew.sh. When Phase 12d lands, it
@@ -687,13 +686,27 @@ mod tests {
         let mut state = AppState::build().expect("build app state");
         state.app_data_dir = tmp.path().to_path_buf();
 
-        // Model a summary request that arrives before the startup task.
-        let catalog = read_active_catalog(&state).await;
+        // The summary and startup task must see the same saved snapshot.
+        let (catalog, startup) = tokio::join!(biased; read_active_catalog(&state), state.catalog());
+        assert!(Arc::ptr_eq(&catalog, &*startup.read().await));
         let summary = summarize(&catalog);
         assert_eq!(summary.source, "user-refreshed");
         assert_eq!(summary.as_of, manifest.as_of);
         assert_eq!(summary.days_old, 0);
         assert_eq!((summary.formula_count, summary.cask_count), (1, 1));
+    }
+
+    #[tokio::test]
+    async fn concurrent_first_reads_share_bundled_fallback() {
+        let tmp = tempfile::tempdir().expect("create temporary app data");
+        let mut state = AppState::build().expect("build app state");
+        state.app_data_dir = tmp.path().to_path_buf();
+
+        let (first, second) =
+            tokio::join!(read_active_catalog(&state), read_active_catalog(&state));
+        assert!(Arc::ptr_eq(&first, &second));
+        assert_eq!(first.source, CatalogSource::Bundled);
+        assert!(!first.corrupt);
     }
 
     #[test]

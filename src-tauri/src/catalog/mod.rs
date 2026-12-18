@@ -396,38 +396,43 @@ impl Catalog {
 
         // First-launch / pristine case — at least one of the three is
         // missing, so we have no user-refreshed copy.
-        if !formula_path.exists() || !cask_path.exists() || !manifest_path.exists() {
-            return Ok(None);
+        for path in [&formula_path, &cask_path, &manifest_path] {
+            if !tokio::fs::try_exists(path).await.unwrap_or(false) {
+                return Ok(None);
+            }
         }
 
         // Read all three with size caps. Anything bigger than the cap
         // is treated as corruption (Err), not silent truncation.
         let manifest_bytes = read_capped(&manifest_path, 1024 * 1024).await?;
-        let manifest: Manifest =
-            serde_json::from_slice(&manifest_bytes).map_err(|e| BrewError::JsonParse {
-                command: "load_user_data manifest.json".into(),
-                message: e.to_string(),
-                raw_excerpt: String::new(),
-            })?;
-
         let formula_gz = read_capped(&formula_path, MAX_CATALOG_BYTES).await?;
         let cask_gz = read_capped(&cask_path, MAX_CATALOG_BYTES).await?;
 
-        let formulae_bytes = decompress_capped(&formula_gz, "user-data formula.json.gz")?;
-        let casks_bytes = decompress_capped(&cask_gz, "user-data cask.json.gz")?;
+        parse_off_thread(move || {
+            let manifest: Manifest =
+                serde_json::from_slice(&manifest_bytes).map_err(|e| BrewError::JsonParse {
+                    command: "load_user_data manifest.json".into(),
+                    message: e.to_string(),
+                    raw_excerpt: String::new(),
+                })?;
+            let formulae_bytes = decompress_capped(&formula_gz, "user-data formula.json.gz")?;
+            let casks_bytes = decompress_capped(&cask_gz, "user-data cask.json.gz")?;
 
-        let formulae = parse_formulae(&formulae_bytes)?;
-        let casks = parse_casks(&casks_bytes)?;
+            let formulae = parse_formulae(&formulae_bytes)?;
+            let casks = parse_casks(&casks_bytes)?;
 
-        Ok(Some(Catalog {
-            formula_count: formulae.len(),
-            cask_count: casks.len(),
-            formulae,
-            casks,
-            as_of: manifest.as_of,
-            source: CatalogSource::UserRefreshed,
-            corrupt: false,
-        }))
+            Ok(Catalog {
+                formula_count: formulae.len(),
+                cask_count: casks.len(),
+                formulae,
+                casks,
+                as_of: manifest.as_of,
+                source: CatalogSource::UserRefreshed,
+                corrupt: false,
+            })
+        })
+        .await
+        .map(Some)
     }
 
     /// Resolve the active catalog: user-refreshed if present + parseable,
@@ -441,6 +446,12 @@ impl Catalog {
             Ok(None) => {
                 // Pristine case — fall through to bundled.
             }
+            Err(BrewError::Internal { message }) => {
+                // A failed worker tells us nothing about the saved files.
+                tracing::error!(
+                    "catalog: {message}; keeping saved files and falling back to bundled"
+                );
+            }
             Err(e) => {
                 // Corrupt / oversize user-data → log + cleanup + bundled.
                 tracing::warn!(
@@ -453,7 +464,7 @@ impl Catalog {
                 let _ = tokio::fs::remove_file(dir.join("manifest.json")).await;
             }
         }
-        match Catalog::load_bundled() {
+        match parse_off_thread(Catalog::load_bundled).await {
             Ok(c) => c,
             Err(e) => {
                 tracing::error!(
@@ -502,6 +513,17 @@ impl Catalog {
 }
 
 // ---------- Helpers ----------
+
+/// Keep gzip and JSON parsing off the async worker that won initialization.
+async fn parse_off_thread(
+    parse: impl FnOnce() -> Result<Catalog, BrewError> + Send + 'static,
+) -> Result<Catalog, BrewError> {
+    tokio::task::spawn_blocking(parse)
+        .await
+        .map_err(|e| BrewError::Internal {
+            message: format!("catalog parser task failed: {e}"),
+        })?
+}
 
 /// The catalog directory on disk. ALWAYS `app_data_dir.join("catalog")` —
 /// never composed from IPC input. This is the single helper called out
@@ -723,8 +745,14 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn load_bundled_succeeds_and_populates_maps() {
-        let cat = Catalog::load_bundled().expect("load bundled");
+    async fn load_bundled_populates_maps_off_the_async_thread() {
+        let caller = std::thread::current().id();
+        let cat = parse_off_thread(move || {
+            assert_ne!(std::thread::current().id(), caller);
+            Catalog::load_bundled()
+        })
+        .await
+        .expect("load bundled");
         assert!(cat.formulae.len() > 1000, "expected >1k formulae");
         assert!(cat.casks.len() > 1000, "expected >1k casks");
         assert_eq!(cat.source, CatalogSource::Bundled);
