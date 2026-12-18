@@ -13,7 +13,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Instant;
 
-use tokio::sync::{oneshot, Mutex, RwLock};
+use tokio::sync::{oneshot, Mutex, OnceCell, RwLock};
 use uuid::Uuid;
 
 use crate::brew::paths::resolve_brew_path;
@@ -124,12 +124,10 @@ pub struct AppState {
     /// by start/stop/restart so post-action lists are fresh.
     pub services_cache: Arc<Mutex<Option<CachedServices>>>,
 
-    /// Active catalog (Phase 12a). Outer `RwLock` lets `catalog_refresh`
-    /// swap the inner Arc atomically without blocking concurrent readers
-    /// beyond the brief moment they need to clone the Arc. Readers should
-    /// `read().await` and clone the Arc immediately; writers
-    /// (`catalog_refresh` only) take `write().await` and replace.
-    pub catalog: RwLock<Arc<Catalog>>,
+    /// Active catalog, initialized once from the saved copy or bundled
+    /// fallback. The lock lets refreshes replace the catalog while readers
+    /// continue using their current Arc.
+    catalog: OnceCell<RwLock<Arc<Catalog>>>,
 
     /// Single-flight mutex for `catalog_refresh`. Held for the duration
     /// of the refresh (network fetch + parse + write + swap). A second
@@ -176,30 +174,6 @@ impl AppState {
         }
         let app_data_dir = resolve_app_data_dir()?;
 
-        // Load the bundled catalog synchronously — it's `include_bytes!`d
-        // so there's no I/O. A user-refreshed copy on disk, if present,
-        // is loaded in the background by `upgrade_catalog_from_user_data`
-        // so startup stays sync and never blocks on disk reads.
-        // `load_bundled` may fail only if the bundled snapshot is itself
-        // corrupt (would have failed at compile time), so we treat any
-        // failure here as fatal in dev and ship an empty catalog in
-        // release rather than refusing to launch.
-        let bundled = Catalog::load_bundled().unwrap_or_else(|e| {
-            tracing::error!(
-                "catalog: bundled snapshot failed to parse at startup ({}); serving empty catalog",
-                e
-            );
-            Catalog {
-                formulae: Default::default(),
-                casks: Default::default(),
-                as_of: String::new(),
-                source: crate::catalog::CatalogSource::Bundled,
-                formula_count: 0,
-                cask_count: 0,
-                corrupt: true,
-            }
-        });
-
         // Load settings synchronously at startup. The loader handles
         // file-absent (FirstLaunch → defaults), file-corrupt (Corrupt →
         // fail closed in `require_network`), and good parse (Loaded(s)).
@@ -230,29 +204,22 @@ impl AppState {
             enrichment_cache: Arc::new(Mutex::new(None)),
             disk_usage_cache: Arc::new(Mutex::new(None)),
             services_cache: Arc::new(Mutex::new(None)),
-            catalog: RwLock::new(Arc::new(bundled)),
+            catalog: OnceCell::new(),
             catalog_refresh_in_flight: Arc::new(Mutex::new(())),
             settings: Arc::new(RwLock::new(settings_state)),
             updater_state: crate::commands::updater::empty_state(),
         })
     }
 
-    /// Async upgrade: if `<app_data_dir>/catalog/` holds a complete
-    /// user-refreshed copy, swap the in-state catalog Arc to it. Called
-    /// once at startup from `initialize` (spawned on a tokio task so it
-    /// doesn't block the setup hook). Quietly does nothing when there
-    /// is no user-refreshed copy. Corrupt user-data is cleaned up by
-    /// [`Catalog::resolve_active`] which we call instead of
-    /// `load_user_data` directly.
-    pub async fn upgrade_catalog_from_user_data(&self) {
-        // `resolve_active` returns user-data if good, else bundled. We
-        // only swap when the result is actually user-refreshed — bundled
-        // is what we started with.
-        let resolved = Catalog::resolve_active(&self.app_data_dir).await;
-        if resolved.source == crate::catalog::CatalogSource::UserRefreshed {
-            let mut guard = self.catalog.write().await;
-            *guard = Arc::new(resolved);
-        }
+    /// Resolve the saved catalog before serving the first request. The
+    /// startup task and any early catalog callers share this initialization.
+    pub async fn catalog(&self) -> &RwLock<Arc<Catalog>> {
+        self.catalog
+            .get_or_init(|| async {
+                let catalog = Catalog::resolve_active(&self.app_data_dir).await;
+                RwLock::new(Arc::new(catalog))
+            })
+            .await
     }
 
     /// Invalidate caches that depend on filesystem / brew state.
@@ -449,10 +416,8 @@ fn resolve_app_data_dir() -> Result<PathBuf, BrewError> {
     Ok(base)
 }
 
-/// Tauri setup hook — instantiates and manages `AppState`. After the
-/// state is built (with the bundled catalog loaded synchronously),
-/// kicks off a background task that upgrades to the user-refreshed
-/// catalog if one is on disk.
+/// Tauri setup hook — registers `AppState` and starts catalog
+/// initialization in the background.
 pub fn initialize<R: tauri::Runtime>(
     app: &mut tauri::App<R>,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -460,21 +425,11 @@ pub fn initialize<R: tauri::Runtime>(
     let state = AppState::build()?;
     app.manage(state);
 
-    // Spawn the catalog upgrade. The handle is registered above, so
-    // pulling it out of `app.state()` here gives us the same Arc-shared
-    // value the commands will see.
-    //
-    // After the upgrade attempt, run the auto-refresh check
-    // (Phase 13 — Finding 2). It returns immediately when the user has
-    // not opted in (`catalog_auto_refresh = Off`, the default) so the
-    // happy-path startup cost is one settings RwLock read + one Arc
-    // clone — well under a millisecond. Both run on the same background
-    // task to keep the order deterministic (upgrade first so the
-    // auto-refresh sees the freshest known `as_of` before deciding).
+    // Load the saved catalog before checking whether auto-refresh is due.
     let app_handle = app.handle().clone();
     tauri::async_runtime::spawn(async move {
         let state: tauri::State<AppState> = app_handle.state();
-        state.upgrade_catalog_from_user_data().await;
+        state.catalog().await;
         crate::commands::catalog::maybe_auto_refresh_catalog(&state).await;
     });
 

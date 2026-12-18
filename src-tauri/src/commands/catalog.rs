@@ -272,7 +272,7 @@ fn compute_days_old(as_of: &str) -> i64 {
 }
 
 async fn read_active_catalog(state: &AppState) -> Arc<Catalog> {
-    let guard = state.catalog.read().await;
+    let guard = state.catalog().await.read().await;
     Arc::clone(&*guard)
 }
 
@@ -316,6 +316,9 @@ pub(crate) async fn refresh_catalog_inner(state: &AppState) -> Result<CatalogSum
             });
         }
     };
+
+    // Finish loading the local snapshot before refresh can replace it.
+    let catalog = state.catalog().await;
 
     // Build a polite client.
     let client = reqwest::Client::builder()
@@ -380,7 +383,7 @@ pub(crate) async fn refresh_catalog_inner(state: &AppState) -> Result<CatalogSum
     // catalog. Existing readers holding a clone of the old Arc are fine;
     // we just drop our reference to it.
     {
-        let mut guard = state.catalog.write().await;
+        let mut guard = catalog.write().await;
         *guard = Arc::new(new_catalog);
     }
 
@@ -556,7 +559,7 @@ pub async fn maybe_auto_refresh_catalog(state: &AppState) {
 
     // 2. Look up the active catalog's age.
     let as_of = {
-        let guard = state.catalog.read().await;
+        let guard = state.catalog().await.read().await;
         guard.as_of.clone()
     };
     let now = chrono::Utc::now();
@@ -661,10 +664,37 @@ mod tests {
     use super::*;
     use crate::catalog::CatalogSource;
 
-    // Most tests don't have an AppState; they go through Catalog
-    // directly. Command-level tests that need AppState live in the
-    // integration tests folder; the unit tests here cover everything
-    // testable in isolation.
+    #[tokio::test]
+    async fn first_summary_uses_saved_catalog() {
+        let tmp = tempfile::tempdir().expect("create temporary app data");
+        let formula =
+            gzip_compress(br#"[{"name":"wget","full_name":"wget","tap":"homebrew/core"}]"#)
+                .expect("compress formula");
+        let cask = gzip_compress(br#"[{"token":"firefox","tap":"homebrew/cask"}]"#)
+            .expect("compress cask");
+        let manifest = Manifest {
+            as_of: chrono::Utc::now().to_rfc3339(),
+            formula_count: 1,
+            cask_count: 1,
+            formula_compressed_bytes: formula.len() as u64,
+            cask_compressed_bytes: cask.len() as u64,
+            fetched_from: CATALOG_API_BASE.to_string(),
+        };
+        Catalog::write_user_data(tmp.path(), &formula, &cask, &manifest)
+            .await
+            .expect("write saved catalog");
+
+        let mut state = AppState::build().expect("build app state");
+        state.app_data_dir = tmp.path().to_path_buf();
+
+        // Model a summary request that arrives before the startup task.
+        let catalog = read_active_catalog(&state).await;
+        let summary = summarize(&catalog);
+        assert_eq!(summary.source, "user-refreshed");
+        assert_eq!(summary.as_of, manifest.as_of);
+        assert_eq!(summary.days_old, 0);
+        assert_eq!((summary.formula_count, summary.cask_count), (1, 1));
+    }
 
     #[test]
     fn summary_carries_source_string() {
