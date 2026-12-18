@@ -436,33 +436,17 @@ impl Catalog {
     }
 
     /// Resolve the active catalog: user-refreshed if present + parseable,
-    /// else bundled. Corrupt user-data files are deleted (so a one-time
-    /// bad refresh doesn't pin the app to a broken state) and bundled
-    /// is returned. NEVER panics — even total failure produces an empty
-    /// catalog with `corrupt: true`.
+    /// else bundled. Discard unreadable snapshots, including those that
+    /// panic the parser, so the next launch won't retry the same bad data.
+    /// Cancellation leaves the snapshot intact. If the bundled copy also
+    /// fails, return an empty catalog with `corrupt: true`.
     pub async fn resolve_active(app_data_dir: &Path) -> Catalog {
         match Catalog::load_user_data(app_data_dir).await {
             Ok(Some(c)) => return c,
             Ok(None) => {
                 // Pristine case — fall through to bundled.
             }
-            Err(BrewError::Internal { message }) => {
-                // A failed worker tells us nothing about the saved files.
-                tracing::error!(
-                    "catalog: {message}; keeping saved files and falling back to bundled"
-                );
-            }
-            Err(e) => {
-                // Corrupt / oversize user-data → log + cleanup + bundled.
-                tracing::warn!(
-                    "catalog: user-data unreadable ({}); deleting and falling back to bundled",
-                    e
-                );
-                let dir = catalog_dir(app_data_dir);
-                let _ = tokio::fs::remove_file(dir.join("formula.json.gz")).await;
-                let _ = tokio::fs::remove_file(dir.join("cask.json.gz")).await;
-                let _ = tokio::fs::remove_file(dir.join("manifest.json")).await;
-            }
+            Err(e) => handle_saved_catalog_error(app_data_dir, e).await,
         }
         match parse_off_thread(Catalog::load_bundled).await {
             Ok(c) => c,
@@ -520,9 +504,30 @@ async fn parse_off_thread(
 ) -> Result<Catalog, BrewError> {
     tokio::task::spawn_blocking(parse)
         .await
-        .map_err(|e| BrewError::Internal {
-            message: format!("catalog parser task failed: {e}"),
-        })?
+        .map_err(parser_task_error)?
+}
+
+fn parser_task_error(error: tokio::task::JoinError) -> BrewError {
+    if error.is_cancelled() {
+        return BrewError::Canceled;
+    }
+    BrewError::Internal {
+        message: "catalog parser panicked".into(),
+    }
+}
+
+async fn handle_saved_catalog_error(app_data_dir: &Path, error: BrewError) {
+    if matches!(error, BrewError::Canceled) {
+        tracing::warn!("catalog: load canceled; keeping saved files and falling back to bundled");
+        return;
+    }
+    tracing::warn!(
+        "catalog: saved catalog failed to load ({error}); deleting and falling back to bundled"
+    );
+    let dir = catalog_dir(app_data_dir);
+    for file in ["formula.json.gz", "cask.json.gz", "manifest.json"] {
+        let _ = tokio::fs::remove_file(dir.join(file)).await;
+    }
 }
 
 /// The catalog directory on disk. ALWAYS `app_data_dir.join("catalog")` —
@@ -803,8 +808,7 @@ mod tests {
         assert!(loaded.formulae.len() > 1000);
     }
 
-    #[tokio::test]
-    async fn resolve_active_recovers_from_corrupt_user_data() {
+    async fn saved_catalog_files() -> tempfile::TempDir {
         let tmp = tempfile::tempdir().expect("tempdir");
         let dir = catalog_dir(tmp.path());
         tokio::fs::create_dir_all(&dir).await.unwrap();
@@ -819,6 +823,42 @@ mod tests {
         tokio::fs::write(dir.join("manifest.json"), b"{")
             .await
             .unwrap();
+        tmp
+    }
+
+    #[tokio::test]
+    async fn parser_panic_discards_saved_files() {
+        let tmp = saved_catalog_files().await;
+        let error = parse_off_thread(|| panic!("test parser panic"))
+            .await
+            .expect_err("worker panic should be caught");
+        handle_saved_catalog_error(tmp.path(), error).await;
+
+        let dir = catalog_dir(tmp.path());
+        assert!(!dir.join("formula.json.gz").exists());
+        assert!(!dir.join("cask.json.gz").exists());
+        assert!(!dir.join("manifest.json").exists());
+    }
+
+    #[tokio::test]
+    async fn parser_cancellation_preserves_saved_files() {
+        let tmp = saved_catalog_files().await;
+        // Obtain a real cancellation without racing a running blocking task.
+        let task = tokio::spawn(std::future::pending::<()>());
+        task.abort();
+        let error = parser_task_error(task.await.expect_err("task was aborted"));
+        handle_saved_catalog_error(tmp.path(), error).await;
+
+        let dir = catalog_dir(tmp.path());
+        assert!(dir.join("formula.json.gz").exists());
+        assert!(dir.join("cask.json.gz").exists());
+        assert!(dir.join("manifest.json").exists());
+    }
+
+    #[tokio::test]
+    async fn resolve_active_recovers_from_corrupt_user_data() {
+        let tmp = saved_catalog_files().await;
+        let dir = catalog_dir(tmp.path());
 
         let cat = Catalog::resolve_active(tmp.path()).await;
         // Must have fallen back to bundled.
